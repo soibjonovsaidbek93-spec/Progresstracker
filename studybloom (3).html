@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyBloom ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07060f;
+  --s1:#0f0d1c;
+  --s2:#171425;
+  --s3:#1e1b30;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --purple:#9b5de5;
+  --purple2:#c77dff;
+  --pink:#f72585;
+  --teal:#4cc9f0;
+  --yellow:#ffd60a;
+  --green:#06d6a0;
+  --orange:#fb8500;
+  --red:#ef233c;
+  --white:#f8f7ff;
+  --text:#e8e6f8;
+  --text2:#9490b8;
+  --text3:#4a4668;
+  --r:14px;
+  --r2:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;cursor:default;}
+
+/* NOISE OVERLAY */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:0.4;pointer-events:none;z-index:9999;}
+
+/* GLOW BLOBS */
+.blob1,.blob2,.blob3{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;animation:blobdrift 20s ease-in-out infinite alternate;}
+.blob1{width:500px;height:500px;background:rgba(155,93,229,0.09);top:-100px;left:-100px;}
+.blob2{width:400px;height:400px;background:rgba(247,37,133,0.07);bottom:-80px;right:-80px;animation-delay:-7s;}
+.blob3{width:300px;height:300px;background:rgba(76,201,240,0.06);top:40%;left:60%;animation-delay:-14s;}
+@keyframes blobdrift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(40px,30px) scale(1.05);}}
+
+.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 20px 80px;}
+
+/* ─── HEADER ─── */
+.header{display:flex;align-items:center;justify-content:space-between;padding:28px 0 20px;gap:12px;flex-wrap:wrap;}
+.logo{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,var(--purple2),var(--pink),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.xp-orb{background:linear-gradient(135deg,#2d1b69,#4a1568);border:1px solid rgba(155,93,229,0.4);border-radius:99px;padding:7px 18px;font-size:13px;font-weight:700;color:var(--purple2);display:flex;align-items:center;gap:6px;box-shadow:0 0 20px rgba(155,93,229,0.2);}
+.save-status{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;}
+.save-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);}
+.save-dot.saved{background:var(--green);box-shadow:0 0 6px var(--green);}
+.save-dot.saving{background:var(--yellow);animation:blink 0.8s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ─── LEVEL ─── */
+.level-strip{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;}
+.lv-badge{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.lv-bar-bg{flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;}
+.lv-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink),var(--teal));transition:width 0.6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px rgba(155,93,229,0.5);}
+.lv-xp{font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap;}
+
+/* ─── NAV ─── */
+.nav{display:flex;gap:3px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:5px;margin-bottom:22px;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nb{flex:1;min-width:70px;padding:9px 6px;border-radius:var(--r2);border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:all 0.18s;text-align:center;}
+.nb:hover{background:var(--s3);color:var(--text);}
+.nb.on{font-weight:800;color:#07060f;}
+.nb[data-p="overview"].on{background:linear-gradient(135deg,var(--purple),var(--purple2));}
+.nb[data-p="focus"].on{background:linear-gradient(135deg,var(--pink),var(--orange));}
+.nb[data-p="tasks"].on{background:linear-gradient(135deg,var(--teal),#0096c7);}
+.nb[data-p="habits"].on{background:linear-gradient(135deg,var(--green),#02a777);}
+.nb[data-p="mood"].on{background:linear-gradient(135deg,var(--pink),var(--purple));}
+.nb[data-p="calendar"].on{background:linear-gradient(135deg,var(--teal),var(--purple));}
+.nb[data-p="goals"].on{background:linear-gradient(135deg,var(--yellow),var(--orange));}
+.nb[data-p="rewards"].on{background:linear-gradient(135deg,var(--yellow),var(--pink));}
+
+/* ─── PAGES ─── */
+.page{display:none;}
+.page.on{display:block;animation:rise 0.28s cubic-bezier(.4,0,.2,1);}
+@keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── CARD ─── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.gap{margin-top:14px;}
+.slabel{font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+
+/* ─── STAT CARD ─── */
+.sc{border-radius:var(--r);padding:18px 20px;border:1px solid transparent;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;inset:0;opacity:0.06;border-radius:var(--r);}
+.sc .l{font-size:11px;font-weight:700;margin-bottom:5px;opacity:0.8;}
+.sc .v{font-family:'Syne',sans-serif;font-size:36px;font-weight:900;line-height:1;}
+.sc .s{font-size:11px;margin-top:3px;opacity:0.6;}
+.sc-purple{background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2);}
+.sc-pink{background:rgba(247,37,133,0.1);border-color:rgba(247,37,133,0.22);color:#ff6eb4;}
+.sc-teal{background:rgba(76,201,240,0.1);border-color:rgba(76,201,240,0.22);color:var(--teal);}
+.sc-green{background:rgba(6,214,160,0.1);border-color:rgba(6,214,160,0.22);color:var(--green);}
+.sc-yellow{background:rgba(255,214,10,0.1);border-color:rgba(255,214,10,0.22);color:var(--yellow);}
+
+/* ─── INPUTS ─── */
+input,textarea,select{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;padding:11px 14px;width:100%;outline:none;transition:border-color 0.2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,93,229,0.12);}
+select option{background:var(--s2);}
+textarea{resize:vertical;min-height:70px;}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--purple);cursor:pointer;flex-shrink:0;}
+
+/* ─── BUTTONS ─── */
+.btn{padding:10px 20px;border-radius:var(--r2);border:1px solid var(--border2);background:var(--s2);color:var(--text);cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.btn:hover{background:var(--s3);border-color:rgba(255,255,255,0.18);}
+.btn:active{transform:scale(0.97);}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7b2fff);color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(155,93,229,0.3);}
+.btn-purple:hover{box-shadow:0 6px 24px rgba(155,93,229,0.45);}
+.btn-pink{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(247,37,133,0.25);}
+.btn-teal{background:linear-gradient(135deg,var(--teal),#0096c7);color:#07060f;border-color:transparent;}
+.btn-green{background:linear-gradient(135deg,var(--green),#029e78);color:#07060f;border-color:transparent;}
+.btn-yellow{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#07060f;border-color:transparent;}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:8px;}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px;}
+
+/* ─── MOTIVATIONAL BANNER ─── */
+.moti-banner{border-radius:var(--r);padding:22px 26px;margin-bottom:18px;position:relative;overflow:hidden;border:1px solid rgba(155,93,229,0.2);}
+.moti-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(155,93,229,0.15),rgba(247,37,133,0.08),rgba(76,201,240,0.06));z-index:0;}
+.moti-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.moti-left h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;line-height:1.2;}
+.moti-left p{font-size:14px;color:var(--text2);margin-top:5px;line-height:1.5;}
+.moti-right{text-align:right;}
+.streak-num{font-family:'Syne',sans-serif;font-size:42px;font-weight:900;color:var(--yellow);line-height:1;text-shadow:0 0 30px rgba(255,214,10,0.4);}
+.streak-lbl{font-size:11px;color:var(--text2);font-weight:700;}
+
+/* ─── LAZY QUOTE ─── */
+.lazy-quote{background:var(--s2);border-left:3px solid var(--purple2);border-radius:0 var(--r2) var(--r2) 0;padding:12px 16px;margin-bottom:18px;font-size:14px;color:var(--text2);font-style:italic;line-height:1.5;position:relative;}
+.lazy-quote::before{content:'✦';position:absolute;top:-6px;left:12px;font-size:10px;color:var(--purple2);font-style:normal;}
+
+/* ─── TIMER ─── */
+.timer-wrap{text-align:center;padding:10px 0 20px;}
+.mode-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.mchip{padding:8px 20px;border-radius:99px;border:2px solid var(--border2);background:transparent;cursor:pointer;font-size:13px;font-weight:800;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.mchip.on{background:rgba(247,37,133,0.15);border-color:var(--pink);color:var(--pink);box-shadow:0 0 15px rgba(247,37,133,0.15);}
+.timer-ring{position:relative;width:240px;height:240px;margin:0 auto 16px;flex-shrink:0;}
+.timer-ring svg{width:240px;height:240px;display:block;}
+.ring-bg{stroke:var(--s3);fill:none;}
+.ring-progress{fill:none;stroke-linecap:round;transition:stroke-dashoffset 0.6s linear,stroke 0.5s;}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.timer-num.running{color:var(--pink);text-shadow:0 0 30px rgba(247,37,133,0.4);}
+.timer-mode-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;}
+.timer-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.timer-settings-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px;}
+.dur-block label{font-size:11px;font-weight:700;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;}
+.dur-row{display:flex;align-items:center;gap:8px;}
+.dur-row input{width:72px;text-align:center;font-family:'Syne',sans-serif;font-weight:700;font-size:18px;}
+.dur-row span{font-size:12px;color:var(--text3);}
+
+/* ─── BLOCKER ─── */
+.blocked-tag{background:rgba(239,35,60,0.12);border:1px solid rgba(239,35,60,0.3);border-radius:99px;padding:5px 13px;font-size:12px;font-weight:700;color:#ff6b7a;display:inline-flex;align-items:center;gap:7px;margin:3px;}
+.blocked-tag button{background:none;border:none;cursor:pointer;color:#ff6b7a;font-size:15px;padding:0;line-height:1;}
+.focus-active-bar{display:none;background:linear-gradient(90deg,rgba(247,37,133,0.15),rgba(251,133,0,0.1));border:1px solid rgba(247,37,133,0.3);border-radius:var(--r2);padding:10px 18px;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--pink);text-align:center;animation:shimmer 3s linear infinite;}
+.focus-active-bar.on{display:block;}
+@keyframes shimmer{0%,100%{opacity:1;}50%{opacity:0.75;}}
+
+/* ─── TASKS ─── */
+.task-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--border);}
+.task-item:last-child{border-bottom:none;}
+.task-text{flex:1;font-size:14px;font-weight:500;transition:color 0.2s;}
+.task-text.done{text-decoration:line-through;color:var(--text3);}
+.pri-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.task-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;line-height:1;padding:0 4px;transition:color 0.15s;}
+.task-del:hover{color:var(--red);}
+
+/* ─── HABITS ─── */
+.hab-hdr-row{display:flex;padding-left:155px;gap:5px;margin-bottom:8px;}
+.hab-dlbl{width:34px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);}
+.hab-row{display:flex;align-items:center;gap:5px;margin-bottom:8px;}
+.hab-name{width:150px;flex-shrink:0;font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px;}
+.hdot{width:34px;height:34px;border-radius:50%;border:2px solid var(--border2);cursor:pointer;background:transparent;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;transition:all 0.15s;font-weight:800;}
+.hdot.on{background:var(--green);border-color:var(--green);color:#07060f;box-shadow:0 0 12px rgba(6,214,160,0.35);}
+.hdot:hover:not(.on){background:rgba(6,214,160,0.1);border-color:var(--green);}
+.del-hab{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;margin-left:4px;}
+.del-hab:hover{color:var(--red);}
+
+/* ─── MOOD ─── */
+.mood-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;}
+.moji{width:58px;height:58px;border-radius:50%;border:2px solid var(--border2);background:var(--s2);cursor:pointer;font-size:28px;display:flex;align-items:center;justify-content:center;transition:all 0.18s;}
+.moji:hover{transform:scale(1.18);border-color:rgba(255,255,255,0.2);}
+.moji.on{border-color:var(--pink);background:rgba(247,37,133,0.15);transform:scale(1.12);box-shadow:0 0 18px rgba(247,37,133,0.25);}
+.mood-entry{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.mood-entry:last-child{border-bottom:none;}
+.me-emoji{font-size:22px;}
+.me-info{flex:1;}
+.me-label{font-size:13px;font-weight:700;}
+.me-note{font-size:12px;color:var(--text2);margin-top:1px;}
+.me-time{font-size:11px;color:var(--text3);}
+
+/* ─── CALENDAR ─── */
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.cal-navs button{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);color:var(--text);cursor:pointer;font-size:16px;margin-left:5px;transition:background 0.15s;}
+.cal-navs button:hover{background:var(--s3);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cdname{text-align:center;font-size:10px;font-weight:800;color:var(--text3);padding:6px 0;}
+.ccell{min-height:48px;border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;cursor:pointer;transition:background 0.15s;position:relative;}
+.ccell:hover{background:var(--s3);}
+.ccell.today{background:rgba(155,93,229,0.18);border:1px solid rgba(155,93,229,0.4);}
+.ccell.today .cnum{color:var(--purple2);font-weight:900;}
+.ccell.grey .cnum{color:var(--text3);}
+.cnum{font-size:13px;font-weight:600;}
+.cdots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:3px;}
+.cdot{width:5px;height:5px;border-radius:50%;}
+.ev-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.ev-item:last-child{border-bottom:none;}
+.ev-colordot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.ev-title{flex:1;font-size:13px;font-weight:600;}
+.ev-date{font-size:11px;color:var(--text2);}
+
+/* ─── GOALS ─── */
+.goal-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.goal-item:last-child{border-bottom:none;}
+.goal-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.goal-name{flex:1;font-size:15px;font-weight:700;}
+.goal-pct{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;}
+.gbar-bg{height:10px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;margin-bottom:10px;}
+.gbar{height:100%;border-radius:99px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.goal-ctrls{display:flex;gap:6px;}
+.goal-ctrls button{flex:1;}
+
+/* ─── REWARDS ─── */
+.rew-card{border-radius:var(--r);padding:18px 16px;border:1px solid var(--border);background:var(--s1);text-align:center;transition:all 0.2s;position:relative;overflow:hidden;}
+.rew-card:hover:not(.claimed){border-color:rgba(255,214,10,0.3);box-shadow:0 8px 30px rgba(255,214,10,0.08);}
+.rew-card.claimed{opacity:0.45;}
+.rew-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,214,10,0.05),transparent);opacity:0;transition:opacity 0.2s;}
+.rew-card:hover::before{opacity:1;}
+.r-icon{font-size:36px;margin-bottom:8px;}
+.r-name{font-size:13px;font-weight:700;margin-bottom:4px;}
+.r-cost{font-size:12px;color:var(--yellow);font-weight:700;margin-bottom:12px;}
+.rew-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px;}
+
+/* ─── CHART ─── */
+.chart-wrap{position:relative;width:100%;height:200px;}
+.chart-wrap.tall{height:250px;}
+
+/* ─── EMPTY ─── */
+.empty{text-align:center;padding:28px;color:var(--text3);font-size:14px;font-weight:600;}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--s2);border:1px solid var(--purple);border-radius:var(--r);padding:12px 22px;font-size:14px;font-weight:700;color:var(--purple2);opacity:0;transform:translateY(14px);transition:all 0.3s;z-index:10000;pointer-events:none;box-shadow:0 8px 30px rgba(155,93,229,0.25);}
+#toast.on{opacity:1;transform:translateY(0);}
+
+/* ─── CONFETTI ─── */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;animation:conffall 1.5s ease-in forwards;pointer-events:none;z-index:9998;}
+@keyframes conffall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* ─── BLOCKER OVERLAY ─── */
+.blocker-ov{display:none;position:fixed;inset:0;background:rgba(7,6,15,0.97);z-index:10001;flex-direction:column;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(8px);}
+.blocker-ov.on{display:flex;}
+.blocker-ov h2{font-family:'Syne',sans-serif;font-size:36px;font-weight:900;color:var(--pink);margin-bottom:8px;}
+.blocker-ov p{color:var(--text2);font-size:16px;margin-bottom:24px;line-height:1.6;}
+
+/* ROWS */
+.add-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.add-row input,.add-row select{flex:1;min-width:130px;}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9998;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;transition:opacity 0.5s;}
+#loading.gone{opacity:0;pointer-events:none;}
+.load-logo{font-family:'Syne',sans-serif;font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--purple2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.load-bar-bg{width:200px;height:4px;background:var(--s2);border-radius:99px;overflow:hidden;}
+.load-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:99px;animation:loadprog 1.2s ease forwards;}
+@keyframes loadprog{from{width:0}to{width:100%}}
+/* ─── MOBILE BOTTOM NAV ─── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;background:var(--s1);border-top:1px solid var(--border2);padding:6px 4px env(safe-area-inset-bottom,0px);backdrop-filter:blur(16px);}
+.bottom-nav-inner{display:grid;grid-template-columns:repeat(8,1fr);gap:0;}
+.bnb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:9px;font-weight:700;font-family:'DM Sans',sans-serif;gap:3px;border-radius:8px;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+.bnb .bi{font-size:18px;line-height:1;}
+.bnb.on{color:var(--purple2);}
+.bnb.on .bi{filter:drop-shadow(0 0 6px var(--purple2));}
+
+/* ─── RESPONSIVE MEDIA QUERIES ─── */
+@media(max-width:768px){
+  .app{padding:0 14px 90px;}
+  .header{padding:16px 0 12px;gap:8px;}
+  .logo{font-size:20px;}
+  .xp-orb{padding:5px 12px;font-size:12px;}
+  .save-status{display:none;}
+  .user-name-lbl{display:none;}
+  .user-chip{padding:5px 10px 5px 6px;}
+
+  /* Hide top nav on mobile, show bottom nav */
+  .nav{display:none;}
+  .bottom-nav{display:block;}
+
+  .level-strip{padding:10px 14px;gap:10px;margin-bottom:14px;}
+  .lv-badge{font-size:11px;}
+  .lv-xp{font-size:10px;}
+
+  /* Grids collapse to 1 col on mobile */
+  .g2,.g3{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr;}
+
+  /* Welcome banner stacks */
+  .moti-inner{flex-direction:column;gap:10px;}
+  .moti-right{text-align:left;}
+  .moti-left h1{font-size:18px;}
+  .streak-num{font-size:32px;}
+
+  /* Timer ring smaller on mobile */
+  .timer-ring{width:200px;height:200px;}
+  .timer-ring svg{width:200px;height:200px;}
+  .timer-num{font-size:38px;}
+  .timer-settings-grid{grid-template-columns:1fr;}
+  .dur-block{display:flex;align-items:center;justify-content:space-between;}
+  .dur-block label{margin-bottom:0;}
+  .dur-row input{width:80px;}
+
+  /* Cards */
+  .card{padding:16px 14px;}
+
+  /* Add rows stack */
+  .add-row{flex-direction:column;}
+  .add-row input,.add-row select,.add-row button{width:100%;flex:none;}
+
+  /* Habits: scroll horizontally */
+  .hab-hdr-row{padding-left:120px;}
+  .hab-name{width:116px;font-size:12px;}
+  .hdot{width:30px;height:30px;font-size:12px;}
+  .hab-dlbl{width:30px;}
+
+  /* Mood emojis smaller */
+  .moji{width:46px;height:46px;font-size:22px;}
+
+  /* Calendar cells smaller */
+  .ccell{min-height:36px;padding:4px 1px;}
+  .cnum{font-size:11px;}
+
+  /* Goals controls full width */
+  .goal-ctrls button{padding:8px 4px;font-size:12px;}
+
+  /* Rewards grid 2 cols */
+  .rew-grid{grid-template-columns:1fr 1fr;}
+
+  /* Stat values smaller */
+  .sc .v{font-size:28px;}
+
+  /* Chart shorter on mobile */
+  .chart-wrap{height:160px;}
+  .chart-wrap.tall{height:200px;}
+
+  /* Toast bottom-center on mobile */
+  #toast{bottom:80px;right:14px;left:14px;text-align:center;font-size:13px;}
+
+  /* Auth box full width */
+  .auth-box{padding:28px 20px;border-radius:16px;}
+
+  /* Focus active bar */
+  .focus-active-bar{font-size:12px;padding:8px 14px;}
+
+  /* Stat card rewards */
+  .sc-yellow.gap{border-radius:var(--r);}
+
+  /* XP earn grid 1 col */
+  #page-rewards > div:nth-child(2){grid-template-columns:1fr 1fr !important;}
+}
+
+@media(max-width:400px){
+  .g2{grid-template-columns:1fr;}
+  .moji{width:40px;height:40px;font-size:20px;}
+  .rew-grid{grid-template-columns:1fr 1fr;}
+  .timer-ring{width:180px;height:180px;}
+  .timer-ring svg{width:180px;height:180px;}
+  .timer-num{font-size:34px;}
+  .bottom-nav-inner{grid-template-columns:repeat(4,1fr);}
+  /* Show only 4 icons per row, scroll the rest */
+}
+
+/* ─── TOUCH IMPROVEMENTS ─── */
+@media(hover:none){
+  .btn:hover,.nb:hover,.hdot:hover,.moji:hover{transform:none;background:initial;}
+  .btn:active{transform:scale(0.96);}
+  .moji:active{transform:scale(1.1);}
+  .hdot:active{opacity:0.7;}
+  input,select,textarea{font-size:16px;} /* Prevents iOS zoom on focus */
+}
+
+/* ─── AUTH SCREEN ─── */
+.auth-screen{position:fixed;inset:0;background:var(--bg);z-index:9997;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-screen.gone{display:none;}
+.auth-box{background:var(--s1);border:1px solid var(--border2);border-radius:20px;padding:40px 36px;width:100%;max-width:420px;text-align:center;position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(155,93,229,0.08),rgba(247,37,133,0.05));pointer-events:none;}
+.auth-logo{font-family:'Syne',sans-serif;font-size:30px;font-weight:900;background:linear-gradient(135deg,var(--purple2),var(--pink),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.auth-tagline{font-size:13px;color:var(--text3);margin-bottom:28px;font-weight:600;}
+.auth-step{display:none;}
+.auth-step.on{display:block;}
+.auth-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px;}
+.auth-sub{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.5;}
+.auth-input{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;padding:13px 16px;width:100%;outline:none;transition:border-color 0.2s;margin-bottom:12px;text-align:center;}
+.auth-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,93,229,0.12);}
+.auth-btn{width:100%;padding:13px;border-radius:var(--r2);border:none;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-size:15px;font-weight:800;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;margin-bottom:10px;}
+.auth-btn:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(155,93,229,0.35);}
+.auth-switch{font-size:12px;color:var(--text3);cursor:pointer;}
+.auth-switch span{color:var(--purple2);font-weight:700;cursor:pointer;}
+.auth-switch span:hover{text-decoration:underline;}
+.auth-err{font-size:12px;color:#ff6b7a;margin-top:-6px;margin-bottom:10px;min-height:16px;}
+.auth-emoji{font-size:48px;margin-bottom:10px;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:99px;padding:5px 14px 5px 8px;cursor:pointer;}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;}
+.user-name-lbl{font-size:12px;font-weight:700;color:var(--text2);}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">StudyBloom ✦</div>
+    <div class="auth-tagline">Your personal study universe</div>
+
+    <!-- STEP 1: Email -->
+    <div class="auth-step on" id="auth-step-email">
+      <div class="auth-emoji">✉️</div>
+      <div class="auth-title">Enter your email</div>
+      <div class="auth-sub">We'll create your account or log you in automatically.</div>
+      <input class="auth-input" type="email" id="auth-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')authNext()"/>
+      <div class="auth-err" id="auth-err1"></div>
+      <button class="auth-btn" onclick="authNext()">Continue →</button>
+    </div>
+
+    <!-- STEP 2: Name (new users only) -->
+    <div class="auth-step" id="auth-step-name">
+      <div class="auth-emoji">👋</div>
+      <div class="auth-title">What's your name?</div>
+      <div class="auth-sub">So we can greet you properly every morning!</div>
+      <input class="auth-input" type="text" id="auth-name" placeholder="Your first name" onkeydown="if(event.key==='Enter')authCreate()"/>
+      <div class="auth-err" id="auth-err2"></div>
+      <button class="auth-btn" onclick="authCreate()">Let's go! 🚀</button>
+      <div class="auth-switch" onclick="authBack()">← Back</div>
+    </div>
+
+    <!-- STEP 3: Welcome back -->
+    <div class="auth-step" id="auth-step-welcome">
+      <div class="auth-emoji">🎉</div>
+      <div class="auth-title" id="auth-welcome-title">Welcome back!</div>
+      <div class="auth-sub" id="auth-welcome-sub">Loading your data...</div>
+      <div style="width:100%;height:4px;background:var(--s2);border-radius:99px;overflow:hidden;margin-top:8px;">
+        <div style="height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:99px;animation:loadprog 1s ease forwards;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-logo">StudyBloom ✦</div>
+  <div style="font-size:13px;color:var(--text3);font-weight:600;">Loading your universe...</div>
+  <div class="load-bar-bg"><div class="load-bar"></div></div>
+</div>
+
+<!-- BLOBS -->
+<div class="blob1"></div><div class="blob2"></div><div class="blob3"></div>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">StudyBloom ✦</div>
+    <div class="header-right">
+      <div class="save-status"><div class="save-dot" id="save-dot"></div><span id="save-label">Synced</span></div>
+      <div class="xp-orb">⭐ <span id="hdr-xp">0</span> XP</div>
+      <div class="user-chip" onclick="logout()" title="Log out">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-name-lbl" id="user-name-lbl">...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL -->
+  <div class="level-strip">
+    <div class="lv-badge" id="lv-badge">Level 1 — Seedling 🌱</div>
+    <div class="lv-bar-bg"><div class="lv-bar" id="lv-bar" style="width:0%"></div></div>
+    <div class="lv-xp" id="lv-xp">0 / 100 xp</div>
+  </div>
+
+  <!-- FOCUS ACTIVE BAR -->
+  <div class="focus-active-bar" id="focus-bar">🍅 Focus mode is ON — stay locked in, you're doing great!</div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nb on" data-p="overview" onclick="pg('overview')">🏠 Home</button>
+    <button class="nb" data-p="focus" onclick="pg('focus')">🍅 Focus</button>
+    <button class="nb" data-p="tasks" onclick="pg('tasks')">✅ Tasks</button>
+    <button class="nb" data-p="habits" onclick="pg('habits')">🔥 Habits</button>
+    <button class="nb" data-p="mood" onclick="pg('mood')">💜 Mood</button>
+    <button class="nb" data-p="calendar" onclick="pg('calendar')">📅 Calendar</button>
+    <button class="nb" data-p="goals" onclick="pg('goals')">🎯 Goals</button>
+    <button class="nb" data-p="rewards" onclick="pg('rewards')">🏆 Rewards</button>
+  </nav>
+
+  <!-- ══════ OVERVIEW ══════ -->
+  <div class="page on" id="page-overview">
+    <div class="moti-banner">
+      <div class="moti-inner">
+        <div class="moti-left">
+          <h1 id="ov-greeting">Hey there! 👋</h1>
+          <p id="ov-date"></p>
+          <div class="lazy-quote" id="lazy-quote" style="margin-top:12px;margin-bottom:0;"></div>
+        </div>
+        <div class="moti-right">
+          <div class="streak-num" id="ov-streak">0🔥</div>
+          <div class="streak-lbl">day streak</div>
+        </div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="sc sc-pink"><div class="l">Sessions today</div><div class="v" id="ov-sess">0</div><div class="s">pomodoros</div></div>
+      <div class="sc sc-teal"><div class="l">Focus time</div><div class="v" id="ov-focus">0m</div><div class="s">today</div></div>
+      <div class="sc sc-green"><div class="l">Habits done</div><div class="v" id="ov-habits">0</div><div class="s">today</div></div>
+    </div>
+    <div class="g2 gap">
+      <div class="card">
+        <div class="slabel">Weekly sessions</div>
+        <div class="chart-wrap"><canvas id="c-weekly" aria-label="Weekly sessions">Weekly sessions</canvas></div>
+      </div>
+      <div class="card">
+        <div class="slabel">Mood trend</div>
+        <div class="chart-wrap"><canvas id="c-mood" aria-label="Mood trend">Mood</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ FOCUS ══════ -->
+  <div class="page" id="page-focus">
+    <div class="card">
+      <div class="timer-wrap">
+        <div class="mode-chips">
+          <button class="mchip on" id="chip-pomo" onclick="setMode('pomo')">🍅 Pomodoro</button>
+          <button class="mchip" id="chip-short" onclick="setMode('short')">☕ Short break</button>
+          <button class="mchip" id="chip-long" onclick="setMode('long')">🛋️ Long break</button>
+        </div>
+        <div class="timer-ring">
+          <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+            <circle class="ring-bg" cx="120" cy="120" r="104" stroke-width="10"/>
+            <circle class="ring-progress" id="ring-prog" cx="120" cy="120" r="104" stroke-width="10" stroke="var(--pink)" stroke-dasharray="653.45" stroke-dashoffset="0" transform="rotate(-90 120 120)"/>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-num" id="t-num">25:00</div>
+            <div class="timer-mode-lbl" id="t-lbl">Focus time</div>
+          </div>
+        </div>
+        <div class="timer-btns">
+          <button class="btn btn-pink" id="t-main" onclick="toggleTimer()" style="padding:12px 40px;font-size:16px;">▶ Start</button>
+          <button class="btn" onclick="resetTimer()" style="padding:12px 26px;font-size:15px;">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="slabel">Customize durations</div>
+      <div class="timer-settings-grid">
+        <div class="dur-block"><label>Pomodoro</label><div class="dur-row"><input type="number" id="d-pomo" value="25" min="1" max="180" onchange="updDur()"/><span>min</span></div></div>
+        <div class="dur-block"><label>Short break</label><div class="dur-row"><input type="number" id="d-short" value="5" min="1" max="60" onchange="updDur()"/><span>min</span></div></div>
+        <div class="dur-block"><label>Long break</label><div class="dur-row"><input type="number" id="d-long" value="15" min="1" max="60" onchange="updDur()"/><span>min</span></div></div>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="slabel">Website blocker (active during focus)</div>
+      <div class="add-row">
+        <input type="text" id="block-inp" placeholder="e.g. instagram.com, youtube.com"/>
+        <button class="btn btn-pink" onclick="addBlock()" style="flex:0;">Block it 🚫</button>
+      </div>
+      <div id="blocked-tags"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.6;">While focus is active, a warning overlay appears when you open a blocked site in this tab. For full browser blocking, pair with extensions like Cold Turkey.</div>
+    </div>
+
+    <div class="g2 gap">
+      <div class="sc sc-pink"><div class="l">Sessions today</div><div class="v" id="f-sess">0</div></div>
+      <div class="sc sc-purple"><div class="l">Minutes focused</div><div class="v" id="f-min">0</div></div>
+    </div>
+  </div>
+
+  <!-- ══════ TASKS ══════ -->
+  <div class="page" id="page-tasks">
+    <div class="card">
+      <div class="add-row">
+        <input type="text" id="task-inp" placeholder="What's one tiny thing you can do?" onkeydown="if(event.key==='Enter')addTask()"/>
+        <select id="task-pri" style="flex:0;width:130px;">
+          <option value="high">🔴 High</option>
+          <option value="mid" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+        <button class="btn btn-teal" onclick="addTask()" style="flex:0;color:#07060f;">Add</button>
+      </div>
+      <div id="task-list"><div class="empty">Nothing here yet. Even tiny tasks count 🌱</div></div>
+    </div>
+  </div>
+
+  <!-- ══════ HABITS ══════ -->
+  <div class="page" id="page-habits">
+    <div class="card">
+      <div class="add-row">
+        <input type="text" id="hab-inp" placeholder="New habit (even 1 min counts!)" onkeydown="if(event.key==='Enter')addHab()"/>
+        <button class="btn btn-green" onclick="addHab()" style="flex:0;color:#07060f;">Add</button>
+      </div>
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <div style="min-width:360px;">
+          <div class="hab-hdr-row" id="hab-hdr"></div>
+          <div id="hab-rows"><div class="empty">Add a habit — even just "drink water" 💧</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ MOOD ══════ -->
+  <div class="page" id="page-mood">
+    <div class="card">
+      <div class="slabel">How are you feeling right now?</div>
+      <div class="mood-grid">
+        <button class="moji" onclick="pickMood(1,'😴','Tired')">😴</button>
+        <button class="moji" onclick="pickMood(2,'😔','Low')">😔</button>
+        <button class="moji" onclick="pickMood(3,'😐','Meh')">😐</button>
+        <button class="moji" onclick="pickMood(4,'🙂','Okay')">🙂</button>
+        <button class="moji" onclick="pickMood(5,'😊','Good')">😊</button>
+        <button class="moji" onclick="pickMood(6,'😄','Great')">😄</button>
+        <button class="moji" onclick="pickMood(7,'🔥','On fire')">🔥</button>
+      </div>
+      <textarea id="mood-note" placeholder="Write whatever's on your mind..."></textarea>
+      <button class="btn btn-purple" style="width:100%;margin-top:10px;" onclick="logMood()">Log mood +5 XP ✨</button>
+    </div>
+    <div class="card gap">
+      <div class="slabel">Mood log</div>
+      <div id="mood-log"><div class="empty">Start logging to see your patterns 📊</div></div>
+    </div>
+  </div>
+
+  <!-- ══════ CALENDAR ══════ -->
+  <div class="page" id="page-calendar">
+    <div class="card">
+      <div class="cal-hd">
+        <div class="cal-title" id="cal-title"></div>
+        <div class="cal-navs">
+          <button onclick="calNav(-1)">‹</button>
+          <button onclick="calNav(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-dnames"></div>
+      <div class="cal-grid" style="margin-top:4px;" id="cal-cells"></div>
+    </div>
+    <div class="card gap">
+      <div class="slabel">Add event</div>
+      <div class="add-row">
+        <input type="text" id="ev-title" placeholder="Event name..."/>
+        <input type="date" id="ev-date" style="flex:0;min-width:150px;"/>
+        <select id="ev-color" style="flex:0;width:120px;">
+          <option value="#9b5de5">Purple</option>
+          <option value="#4cc9f0">Teal</option>
+          <option value="#f72585">Pink</option>
+          <option value="#ffd60a">Yellow</option>
+          <option value="#06d6a0">Green</option>
+          <option value="#fb8500">Orange</option>
+        </select>
+        <button class="btn btn-purple" onclick="addEv()" style="flex:0;">Add</button>
+      </div>
+      <div id="ev-list"><div class="empty">No events yet 📅</div></div>
+    </div>
+  </div>
+
+  <!-- ══════ GOALS ══════ -->
+  <div class="page" id="page-goals">
+    <div class="card">
+      <div class="slabel">Your goals</div>
+      <div id="goal-list"><div class="empty">Set a goal — any goal 🎯</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <input type="text" id="g-name" placeholder="Goal name..." style="flex:2;min-width:150px;"/>
+        <input type="number" id="g-target" placeholder="Target (e.g. 100)" style="width:130px;" min="1"/>
+        <button class="btn btn-yellow" onclick="addGoal()" style="flex:0;color:#07060f;">Add goal</button>
+      </div>
+    </div>
+    <div class="card gap">
+      <div class="slabel">Progress chart</div>
+      <div class="chart-wrap tall"><canvas id="c-goals" aria-label="Goals progress">Goals</canvas></div>
+    </div>
+  </div>
+
+  <!-- ══════ REWARDS ══════ -->
+  <div class="page" id="page-rewards">
+    <div class="sc sc-yellow" style="margin-bottom:14px;border-radius:var(--r);">
+      <div class="l">XP to spend 💰</div>
+      <div class="v" id="rew-xp">0</div>
+      <div class="s">earn more by studying!</div>
+    </div>
+    <div style="background:var(--s2);border-radius:var(--r2);padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="padding:8px 12px;background:rgba(247,37,133,0.1);border-radius:8px;font-size:12px;font-weight:700;color:#ff6eb4;">🍅 Pomodoro done → <b>+25 XP</b></div>
+      <div style="padding:8px 12px;background:rgba(76,201,240,0.1);border-radius:8px;font-size:12px;font-weight:700;color:var(--teal);">✅ Task done → <b>+10 XP</b></div>
+      <div style="padding:8px 12px;background:rgba(6,214,160,0.1);border-radius:8px;font-size:12px;font-weight:700;color:var(--green);">🔥 Habit ticked → <b>+8 XP</b></div>
+      <div style="padding:8px 12px;background:rgba(155,93,229,0.1);border-radius:8px;font-size:12px;font-weight:700;color:var(--purple2);">💜 Mood logged → <b>+5 XP</b></div>
+    </div>
+    <div class="rew-grid" id="rew-grid"></div>
+    <div class="card gap">
+      <div class="slabel">Add custom reward</div>
+      <div class="add-row">
+        <input type="text" id="r-name" placeholder="Reward name..."/>
+        <input type="number" id="r-cost" placeholder="XP cost" style="width:100px;" min="1"/>
+        <input type="text" id="r-icon" placeholder="emoji" style="width:80px;text-align:center;"/>
+        <button class="btn btn-yellow" onclick="addRew()" style="flex:0;color:#07060f;">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnb on" data-p="overview" onclick="pg('overview')"><span class="bi">🏠</span>Home</button>
+    <button class="bnb" data-p="focus" onclick="pg('focus')"><span class="bi">🍅</span>Focus</button>
+    <button class="bnb" data-p="tasks" onclick="pg('tasks')"><span class="bi">✅</span>Tasks</button>
+    <button class="bnb" data-p="habits" onclick="pg('habits')"><span class="bi">🔥</span>Habits</button>
+    <button class="bnb" data-p="mood" onclick="pg('mood')"><span class="bi">💜</span>Mood</button>
+    <button class="bnb" data-p="calendar" onclick="pg('calendar')"><span class="bi">📅</span>Cal</button>
+    <button class="bnb" data-p="goals" onclick="pg('goals')"><span class="bi">🎯</span>Goals</button>
+    <button class="bnb" data-p="rewards" onclick="pg('rewards')"><span class="bi">🏆</span>Rewards</button>
+  </div>
+</nav>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:32px 20px 20px;position:relative;z-index:1;">
+  <div style="display:inline-flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:99px;padding:10px 22px;">
+    <span style="font-size:16px;">✦</span>
+    <span style="font-size:13px;color:var(--text2);font-weight:600;">Built by</span>
+    <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:900;background:linear-gradient(135deg,var(--purple2),var(--pink),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Muxammadsaid</span>
+  </div>
+</div>
+
+<!-- BLOCKER OVERLAY -->
+<div class="blocker-ov" id="blocker-ov">
+  <div style="font-size:80px;margin-bottom:8px;">🚫</div>
+  <h2>Focus mode is ON!</h2>
+  <p>You blocked this site, champ.<br/>Go back and get those XP — you're so close!</p>
+  <button class="btn btn-pink" style="font-size:16px;padding:14px 36px;" onclick="document.getElementById('blocker-ov').classList.remove('on')">Back to studying 💪</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── FIREBASE — per-user storage ───
+const FB_URL = 'https://studysession-ea115-default-rtdb.firebaseio.com';
+
+// Sanitize email to a valid Firebase key
+function emailToKey(email) {
+  return email.toLowerCase().trim().replace(/[.#$[\]]/g, '_');
+}
+
+let currentUserKey = null;
+let currentUserName = '';
+let currentUserEmail = '';
+
+async function fbGetUser(key) {
+  try {
+    const r = await fetch(`${FB_URL}/users/${key}.json`);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+async function fbSetUser(key, data) {
+  try {
+    await fetch(`${FB_URL}/users/${key}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return true;
+  } catch(e) { return false; }
+}
+async function fbPatchUser(key, data) {
+  try {
+    await fetch(`${FB_URL}/users/${key}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return true;
+  } catch(e) { return false; }
+}
+
+// ─── AUTH ───
+let authEmail = '';
+
+async function authNext() {
+  const emailEl = document.getElementById('auth-email');
+  const errEl = document.getElementById('auth-err1');
+  const email = emailEl.value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errEl.textContent = 'Please enter a valid email address.'; return;
+  }
+  errEl.textContent = '';
+  authEmail = email;
+  const key = emailToKey(email);
+
+  // Check if user exists
+  const existing = await fbGetUser(key);
+  if (existing && existing.name) {
+    // Returning user — show welcome back and load
+    document.getElementById('auth-step-email').classList.remove('on');
+    document.getElementById('auth-step-welcome').classList.add('on');
+    document.getElementById('auth-welcome-title').textContent = `Welcome back, ${existing.name}! 🎉`;
+    document.getElementById('auth-welcome-sub').textContent = 'Loading your data...';
+    await loginUser(key, existing.name, email, existing);
+  } else {
+    // New user — ask for name
+    document.getElementById('auth-step-email').classList.remove('on');
+    document.getElementById('auth-step-name').classList.add('on');
+    document.getElementById('auth-name').focus();
+  }
+}
+
+async function authCreate() {
+  const nameEl = document.getElementById('auth-name');
+  const errEl = document.getElementById('auth-err2');
+  const name = nameEl.value.trim();
+  if (!name) { errEl.textContent = 'Please enter your name!'; return; }
+  errEl.textContent = '';
+
+  document.getElementById('auth-step-name').classList.remove('on');
+  document.getElementById('auth-step-welcome').classList.add('on');
+  document.getElementById('auth-welcome-title').textContent = `Hey ${name}! Let's go! 🚀`;
+  document.getElementById('auth-welcome-sub').textContent = 'Setting up your space...';
+
+  const key = emailToKey(authEmail);
+  const newUserData = { name, email: authEmail, ...defaultState() };
+  await fbSetUser(key, newUserData);
+  await loginUser(key, name, authEmail, newUserData);
+}
+
+function authBack() {
+  document.getElementById('auth-step-name').classList.remove('on');
+  document.getElementById('auth-step-email').classList.add('on');
+}
+
+async function loginUser(key, name, email, data) {
+  currentUserKey = key;
+  currentUserName = name;
+  currentUserEmail = email;
+
+  // Merge data into S
+  const clean = { ...defaultState(), ...data };
+  clean.habits = (clean.habits || []).map(h => ({ ...h, done: h.done || {} }));
+  Object.assign(S, clean);
+
+  // Save session to localStorage so they stay logged in
+  localStorage.setItem('sb_session', JSON.stringify({ key, name, email }));
+
+  // Update header
+  document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('user-name-lbl').textContent = name;
+
+  // Hide auth, show app
+  setTimeout(() => {
+    document.getElementById('auth-screen').classList.add('gone');
+    document.getElementById('loading').classList.remove('gone');
+    renderAll();
+    setTimeout(() => document.getElementById('loading').classList.add('gone'), 800);
+  }, 1000);
+}
+
+function logout() {
+  if (!confirm('Log out of StudyBloom?')) return;
+  localStorage.removeItem('sb_session');
+  location.reload();
+}
+
+function defaultState() {
+  return {
+    xp: 0, streak: 0, lastDate: '',
+    sessionsDone: 0, focusMins: 0,
+    weekSessions: {}, weekMood: {},
+    durations: { pomo: 25, short: 5, long: 15 },
+    blockedSites: [],
+    tasks: [], habits: [], moodLog: [], events: [], goals: [],
+    rewards: [
+      {id:1,name:'30 min gaming',cost:100,icon:'🎮',claimed:false},
+      {id:2,name:'Favorite snack',cost:150,icon:'🍕',claimed:false},
+      {id:3,name:'Movie night',cost:300,icon:'🎬',claimed:false},
+      {id:4,name:'Sleep in late',cost:200,icon:'😴',claimed:false},
+      {id:5,name:'Full day off',cost:500,icon:'🏖️',claimed:false},
+      {id:6,name:'Order takeout',cost:250,icon:'🥡',claimed:false},
+    ]
+  };
+}
+
+// ─── STATE ───
+let S = defaultState();
+
+let saveTimer = null;
+function scheduleSave() {
+  setSaveUI('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 1500);
+}
+async function doSave() {
+  if (!currentUserKey) return;
+  setSaveUI('saving');
+  // Save name/email alongside data
+  const ok = await fbSetUser(currentUserKey, { name: currentUserName, email: currentUserEmail, ...S });
+  setSaveUI(ok ? 'saved' : 'error');
+}
+function setSaveUI(state) {
+  const dot = document.getElementById('save-dot');
+  const lbl = document.getElementById('save-label');
+  if (state === 'saving') { dot.className = 'save-dot saving'; lbl.textContent = 'Saving...'; }
+  else if (state === 'saved') { dot.className = 'save-dot saved'; lbl.textContent = 'Synced ✓'; }
+  else { dot.className = 'save-dot'; lbl.textContent = 'Offline'; }
+}
+
+// ─── TIMER (timestamp-based — accurate in background tabs) ───
+let tMode = 'pomo', tRunning = false, tInterval = null;
+let tTotal = 25*60;       // total seconds for current mode
+let tSecsLeft = 25*60;    // remaining seconds (updated on pause/resume)
+let tStartStamp = null;   // Date.now() when last resumed
+
+const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const GCOLS = ['#9b5de5','#4cc9f0','#f72585','#ffd60a','#06d6a0','#fb8500'];
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function todayDayLbl(){ return DAYS[new Date().getDay()]; }
+
+function updRing(secs, total) {
+  const circumference = 653.45; // 2 * π * 104
+  const frac = Math.max(0, Math.min(1, secs / total));
+  document.getElementById('ring-prog').style.strokeDashoffset = circumference * (1 - frac);
+}
+
+// Returns real remaining seconds using wall-clock time
+function getRealSecsLeft() {
+  if (!tRunning) return tSecsLeft;
+  const elapsed = (Date.now() - tStartStamp) / 1000;
+  return Math.max(0, tSecsLeft - elapsed);
+}
+
+function timerTick() {
+  const secs = getRealSecsLeft();
+  const display = Math.ceil(secs); // ceil so we show 0:01 briefly, not jump to 0:00 early
+  document.getElementById('t-num').textContent = pad(Math.floor(display/60)) + ':' + pad(display%60);
+  updRing(secs, tTotal);
+
+  if (secs <= 0) {
+    // Session finished
+    clearInterval(tInterval); tInterval = null; tRunning = false; tSecsLeft = 0;
+    document.getElementById('t-main').textContent = '▶ Start';
+    document.getElementById('t-num').classList.remove('running');
+    document.getElementById('focus-bar').classList.remove('on');
+    document.getElementById('t-num').textContent = '00:00';
+    updRing(0, tTotal);
+
+    if (tMode === 'pomo') {
+      S.sessionsDone++; S.focusMins += S.durations.pomo;
+      const dl = todayDayLbl();
+      S.weekSessions[dl] = (S.weekSessions[dl] || 0) + 1;
+      document.getElementById('f-sess').textContent = S.sessionsDone;
+      document.getElementById('f-min').textContent = S.focusMins;
+      document.getElementById('ov-sess').textContent = S.sessionsDone;
+      document.getElementById('ov-focus').textContent = S.focusMins + 'm';
+      addXP(25, '🍅 Pomodoro done! +25 XP — you legend!');
+      confetti();
+    }
+    // Reset to full for next session
+    tSecsLeft = S.durations[tMode] * 60;
+    tTotal = tSecsLeft;
+    document.getElementById('t-num').textContent = pad(S.durations[tMode]) + ':00';
+    updRing(tSecsLeft, tTotal);
+    scheduleSave();
+  }
+}
+
+function setMode(m) {
+  tMode = m;
+  if (tRunning) {
+    clearInterval(tInterval); tInterval = null; tRunning = false;
+    document.getElementById('t-main').textContent = '▶ Start';
+    document.getElementById('t-num').classList.remove('running');
+  }
+  tSecsLeft = S.durations[m] * 60;
+  tTotal = tSecsLeft;
+  document.getElementById('t-num').textContent = pad(Math.floor(tSecsLeft/60)) + ':' + pad(tSecsLeft%60);
+  document.querySelectorAll('.mchip').forEach(c => c.classList.remove('on'));
+  document.getElementById('chip-'+m).classList.add('on');
+  document.getElementById('t-lbl').textContent = m === 'pomo' ? 'Focus time' : m === 'short' ? 'Short break' : 'Long break';
+  updRing(tSecsLeft, tTotal);
+  document.getElementById('focus-bar').classList.remove('on');
+}
+
+function toggleTimer() {
+  if (tRunning) {
+    // PAUSE: snapshot how much is left
+    tSecsLeft = getRealSecsLeft();
+    clearInterval(tInterval); tInterval = null; tRunning = false;
+    document.getElementById('t-main').textContent = '▶ Start';
+    document.getElementById('t-num').classList.remove('running');
+    document.getElementById('focus-bar').classList.remove('on');
+    // Show exact paused time
+    const display = Math.ceil(tSecsLeft);
+    document.getElementById('t-num').textContent = pad(Math.floor(display/60)) + ':' + pad(display%60);
+    updRing(tSecsLeft, tTotal);
+  } else {
+    // START / RESUME: record wall-clock start
+    tStartStamp = Date.now();
+    tRunning = true;
+    document.getElementById('t-main').textContent = '⏸ Pause';
+    document.getElementById('t-num').classList.add('running');
+    if (tMode === 'pomo') document.getElementById('focus-bar').classList.add('on');
+    // Use a short interval (500ms) so display stays snappy even with throttling
+    tInterval = setInterval(timerTick, 500);
+  }
+}
+
+// When tab becomes visible again, immediately re-sync the display
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && tRunning) timerTick();
+});
+
+function resetTimer() {
+  if (tRunning) { clearInterval(tInterval); tInterval = null; tRunning = false; }
+  tSecsLeft = S.durations[tMode] * 60; tTotal = tSecsLeft;
+  document.getElementById('t-num').textContent = pad(Math.floor(tSecsLeft/60)) + ':00';
+  document.getElementById('t-main').textContent = '▶ Start';
+  document.getElementById('t-num').classList.remove('running');
+  document.getElementById('focus-bar').classList.remove('on');
+  updRing(tSecsLeft, tTotal);
+}
+
+function updDur() {
+  S.durations.pomo = Math.max(1, parseInt(document.getElementById('d-pomo').value) || 25);
+  S.durations.short = Math.max(1, parseInt(document.getElementById('d-short').value) || 5);
+  S.durations.long = Math.max(1, parseInt(document.getElementById('d-long').value) || 15);
+  if (!tRunning) { tSecsLeft = S.durations[tMode] * 60; tTotal = tSecsLeft; document.getElementById('t-num').textContent = pad(S.durations[tMode]) + ':00'; updRing(tSecsLeft, tTotal); }
+  scheduleSave(); toast('Durations updated! ⏱️');
+}
+
+// ─── BLOCKER ───
+function addBlock() {
+  const inp = document.getElementById('block-inp');
+  let v = inp.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+  if (!v || S.blockedSites.includes(v)) return;
+  S.blockedSites.push(v); inp.value = '';
+  renderBlocked(); scheduleSave(); toast('Site blocked! 🚫');
+}
+function removeBlock(s) { S.blockedSites = S.blockedSites.filter(x => x !== s); renderBlocked(); scheduleSave(); }
+function renderBlocked() {
+  const el = document.getElementById('blocked-tags');
+  if (!S.blockedSites.length) { el.innerHTML = '<span style="font-size:12px;color:var(--text3);">No sites blocked yet</span>'; return; }
+  el.innerHTML = S.blockedSites.map(s => `<span class="blocked-tag">${s}<button onclick="removeBlock('${s}')">×</button></span>`).join('');
+}
+function checkBlocker() {
+  if (!tRunning || tMode !== 'pomo') return;
+  const host = window.location.hostname.toLowerCase().replace(/^www\./, '');
+  if (S.blockedSites.some(s => host.includes(s))) {
+    document.getElementById('blocker-ov').classList.add('on');
+  }
+}
+
+// ─── XP & LEVEL ───
+const LEVEL_NAMES = ['Seedling 🌱','Sprout 🪴','Bloom 🌸','Scholar 📚','Ace 🎯','Legend ⚡','Master 🔮'];
+function addXP(amt, msg) {
+  S.xp = Math.max(0, S.xp + amt);
+  updXPUI(); if (msg) toast(msg); scheduleSave();
+}
+function updXPUI() {
+  const lvl = Math.floor(S.xp / 100) + 1;
+  const pct = S.xp % 100;
+  const name = LEVEL_NAMES[Math.min(lvl-1, LEVEL_NAMES.length-1)];
+  document.getElementById('hdr-xp').textContent = S.xp;
+  document.getElementById('rew-xp').textContent = S.xp;
+  document.getElementById('lv-badge').textContent = 'Level ' + lvl + ' — ' + name;
+  document.getElementById('lv-bar').style.width = pct + '%';
+  document.getElementById('lv-xp').textContent = pct + ' / 100 xp';
+}
+
+// ─── LAZY QUOTES ───
+const QUOTES = [
+  "You don't have to be perfect — just start. ✨",
+  "One pomodoro a day beats zero. You can do this 💪",
+  "Even the laziest student can build a legend — one tiny step. 🌱",
+  "Progress, not perfection. Every tick counts. 🏆",
+  "You opened this app. That's already step one. 🎉",
+  "The best time to study was yesterday. The second best is now. ⚡",
+  "Motivation follows action — just start, the feeling comes after. 🔥",
+  "You're here. That means something. Keep going. 💜",
+  "Small wins stack up. Stack one today. 🧱",
+  "Rest if you must, but don't quit. 🌙",
+];
+function pickQuote() {
+  document.getElementById('lazy-quote').textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+}
+
+// ─── CONFETTI ───
+function confetti() {
+  const colors = ['#9b5de5','#f72585','#4cc9f0','#ffd60a','#06d6a0','#fb8500'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}vw;top:0;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1+Math.random()*0.8}s;transform:rotate(${Math.random()*360}deg);`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 40);
+  }
+}
+
+// ─── TOAST ───
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3000);
+}
+
+// ─── PAGES ───
+function pg(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.bnb').forEach(b => b.classList.remove('on'));
+  document.getElementById('page-' + name).classList.add('on');
+  document.querySelector(`.nb[data-p="${name}"]`).classList.add('on');
+  const bnb = document.querySelector(`.bnb[data-p="${name}"]`);
+  if (bnb) bnb.classList.add('on');
+  // Scroll to top on mobile
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'overview') { renderCharts(); }
+  if (name === 'goals') { renderGoalChart(); }
+  if (name === 'calendar') { renderCal(); }
+}
+
+// ─── TASKS ───
+const PC = { high:'#ef233c', mid:'#ffd60a', low:'#06d6a0' };
+function addTask() {
+  const inp = document.getElementById('task-inp');
+  const txt = inp.value.trim(); if (!txt) return;
+  const pri = document.getElementById('task-pri').value;
+  S.tasks.push({ id: Date.now(), text: txt, done: false, priority: pri });
+  inp.value = ''; renderTasks(); scheduleSave();
+}
+function toggleTask(id) {
+  const t = S.tasks.find(t => t.id === id); if (!t) return;
+  if (!t.done) { t.done = true; addXP(10, '✅ Task crushed! +10 XP 🎉'); } else t.done = false;
+  renderTasks(); scheduleSave();
+}
+function delTask(id) { S.tasks = S.tasks.filter(t => t.id !== id); renderTasks(); scheduleSave(); }
+function renderTasks() {
+  const el = document.getElementById('task-list');
+  if (!S.tasks.length) { el.innerHTML = '<div class="empty">Nothing here. Even "drink water" counts 💧</div>'; return; }
+  const sorted = [...S.tasks].sort((a,b) => ({high:0,mid:1,low:2}[a.priority]-{high:0,mid:1,low:2}[b.priority]));
+  el.innerHTML = sorted.map(t => `
+    <div class="task-item">
+      <div class="pri-dot" style="background:${PC[t.priority]}"></div>
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"/>
+      <span class="task-text${t.done?' done':''}">${t.text}</span>
+      <button class="task-del" onclick="delTask(${t.id})">×</button>
+    </div>`).join('');
+}
+
+// ─── HABITS ───
+function getWeekDates() {
+  const now = new Date(), dow = now.getDay();
+  return Array.from({length:7}, (_,i) => { const d = new Date(now); d.setDate(now.getDate()-dow+i); return d.toISOString().slice(0,10); });
+}
+function addHab() {
+  const inp = document.getElementById('hab-inp');
+  const txt = inp.value.trim(); if (!txt) return;
+  S.habits.push({ id: Date.now(), name: txt, done: {} });
+  inp.value = ''; renderHabs(); scheduleSave();
+}
+function toggleHab(id, dk) {
+  const h = S.habits.find(h => h.id === id); if (!h) return;
+  if (h.done[dk]) { h.done[dk] = false; }
+  else { h.done[dk] = true; addXP(8, '🔥 Habit done! +8 XP'); }
+  const todayH = S.habits.filter(h => h.done[todayStr()]).length;
+  document.getElementById('ov-habits').textContent = todayH;
+  renderHabs(); scheduleSave();
+}
+function delHab(id) { S.habits = S.habits.filter(h => h.id !== id); renderHabs(); scheduleSave(); }
+function renderHabs() {
+  const wk = getWeekDates();
+  const now = new Date(), dow = now.getDay();
+  document.getElementById('hab-hdr').innerHTML = wk.map((_,i) => `<div class="hab-dlbl">${DAYS[(dow-6+i+7)%7]}</div>`).join('');
+  const el = document.getElementById('hab-rows');
+  if (!S.habits.length) { el.innerHTML = '<div class="empty">Add a habit — even just "drink water" 💧</div>'; return; }
+  el.innerHTML = S.habits.map(h => `
+    <div class="hab-row">
+      <div class="hab-name">${h.name}<button class="del-hab" onclick="delHab(${h.id})" title="Remove">×</button></div>
+      ${wk.map(dk => `<div class="hdot${h.done[dk]?' on':''}" onclick="toggleHab(${h.id},'${dk}')">${h.done[dk]?'✓':''}</div>`).join('')}
+    </div>`).join('');
+}
+
+// ─── MOOD ───
+let selMood = null;
+function pickMood(score, emoji, label) {
+  selMood = { score, emoji, label };
+  document.querySelectorAll('.moji').forEach(m => m.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+}
+function logMood() {
+  if (!selMood) { toast('Pick a mood first! 💜'); return; }
+  const note = document.getElementById('mood-note').value.trim();
+  const now = new Date();
+  S.weekMood[todayStr()] = selMood.score;
+  S.moodLog.unshift({ ...selMood, note, time: now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) });
+  document.getElementById('mood-note').value = '';
+  document.querySelectorAll('.moji').forEach(m => m.classList.remove('on'));
+  selMood = null;
+  addXP(5, '💜 Mood logged! +5 XP');
+  renderMoodLog(); scheduleSave();
+}
+function renderMoodLog() {
+  const el = document.getElementById('mood-log');
+  if (!S.moodLog.length) { el.innerHTML = '<div class="empty">Start logging to see your patterns 📊</div>'; return; }
+  el.innerHTML = S.moodLog.slice(0,15).map(m => `
+    <div class="mood-entry">
+      <div class="me-emoji">${m.emoji}</div>
+      <div class="me-info">
+        <div class="me-label">${m.label}</div>
+        ${m.note ? `<div class="me-note">${m.note}</div>` : ''}
+      </div>
+      <div class="me-time">${m.time}</div>
+    </div>`).join('');
+}
+
+// ─── CALENDAR ───
+let calY = new Date().getFullYear(), calM = new Date().getMonth();
+function calNav(dir) { calM += dir; if (calM > 11){calM=0;calY++;} if (calM < 0){calM=11;calY--;} renderCal(); }
+function renderCal() {
+  document.getElementById('cal-title').textContent = MONTHS[calM] + ' ' + calY;
+  document.getElementById('cal-dnames').innerHTML = DAYS.map(d => `<div class="cdname">${d}</div>`).join('');
+  const first = new Date(calY, calM, 1).getDay();
+  const last = new Date(calY, calM+1, 0).getDate();
+  const prevLast = new Date(calY, calM, 0).getDate();
+  const td = todayStr();
+  const cells = [];
+  for (let i=0;i<first;i++) cells.push({day:prevLast-first+1+i,cur:false});
+  for (let d=1;d<=last;d++) cells.push({day:d,cur:true});
+  while (cells.length%7!==0) cells.push({day:cells.length-first-last+1,cur:false});
+  const evMap = {};
+  S.events.forEach(ev => { evMap[ev.date] = evMap[ev.date]||[]; evMap[ev.date].push(ev.color); });
+  document.getElementById('cal-cells').innerHTML = cells.map(c => {
+    const dk = calY+'-'+pad(calM+1)+'-'+pad(c.day);
+    const isToday = c.cur && dk === td;
+    const dots = (evMap[dk]||[]).slice(0,3).map(col=>`<div class="cdot" style="background:${col}"></div>`).join('');
+    return `<div class="ccell${isToday?' today':''}${!c.cur?' grey':''}">
+      <span class="cnum">${c.day}</span>
+      ${dots?`<div class="cdots">${dots}</div>`:''}
+    </div>`;
+  }).join('');
+  renderEvList();
+}
+function addEv() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const color = document.getElementById('ev-color').value;
+  if (!title || !date) return;
+  S.events.push({ id: Date.now(), title, date, color });
+  document.getElementById('ev-title').value = ''; document.getElementById('ev-date').value = '';
+  renderCal(); scheduleSave(); toast('Event added! 📅');
+}
+function delEv(id) { S.events = S.events.filter(e => e.id !== id); renderCal(); scheduleSave(); }
+function renderEvList() {
+  const el = document.getElementById('ev-list');
+  const sorted = [...S.events].sort((a,b) => a.date.localeCompare(b.date));
+  if (!sorted.length) { el.innerHTML = '<div class="empty">No events yet 📅</div>'; return; }
+  el.innerHTML = sorted.map(ev => `
+    <div class="ev-item">
+      <div class="ev-colordot" style="background:${ev.color}"></div>
+      <div class="ev-title">${ev.title}</div>
+      <div class="ev-date">${ev.date}</div>
+      <button class="task-del" onclick="delEv(${ev.id})">×</button>
+    </div>`).join('');
+}
+
+// ─── GOALS ───
+function addGoal() {
+  const name = document.getElementById('g-name').value.trim();
+  const target = parseInt(document.getElementById('g-target').value) || 100;
+  if (!name) return;
+  S.goals.push({ id: Date.now(), name, target, current: 0 });
+  document.getElementById('g-name').value = ''; document.getElementById('g-target').value = '';
+  renderGoals(); scheduleSave();
+}
+function changeGoal(id, delta) {
+  const g = S.goals.find(g => g.id === id); if (!g) return;
+  g.current = Math.max(0, Math.min(g.target, g.current + delta));
+  renderGoals(); renderGoalChart(); scheduleSave();
+}
+function delGoal(id) { S.goals = S.goals.filter(g => g.id !== id); renderGoals(); renderGoalChart(); scheduleSave(); }
+function renderGoals() {
+  const el = document.getElementById('goal-list');
+  if (!S.goals.length) { el.innerHTML = '<div class="empty">Set a goal — any goal 🎯</div>'; return; }
+  el.innerHTML = S.goals.map((g,i) => {
+    const col = GCOLS[i % GCOLS.length];
+    const pct = Math.round((g.current/g.target)*100);
+    return `<div class="goal-item">
+      <div class="goal-top">
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-pct" style="color:${col}">${pct}%</div>
+        <button class="task-del" onclick="delGoal(${g.id})">×</button>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">${g.current} / ${g.target}</div>
+      <div class="gbar-bg"><div class="gbar" style="width:${pct}%;background:${col};box-shadow:0 0 10px ${col}66;"></div></div>
+      <div class="goal-ctrls" style="margin-top:10px;">
+        <button class="btn btn-sm" onclick="changeGoal(${g.id},-10)">−10</button>
+        <button class="btn btn-sm" onclick="changeGoal(${g.id},-1)">−1</button>
+        <button class="btn btn-sm" onclick="changeGoal(${g.id},1)" style="border-color:${col};color:${col};">+1</button>
+        <button class="btn btn-sm" onclick="changeGoal(${g.id},10)" style="border-color:${col};color:${col};">+10</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+let cGoals = null;
+function renderGoalChart() {
+  const canvas = document.getElementById('c-goals');
+  if (!S.goals.length) { canvas.parentElement.innerHTML = '<div class="empty">Add goals to see progress 🎯</div>'; return; }
+  if (cGoals) cGoals.destroy();
+  cGoals = new Chart(canvas, {
+    type: 'bar',
+    data: { labels: S.goals.map(g=>g.name), datasets: [{ label: 'Progress', data: S.goals.map(g=>Math.round((g.current/g.target)*100)), backgroundColor: S.goals.map((_,i)=>GCOLS[i%GCOLS.length]), borderRadius: 8 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { min:0, max:100, ticks: { callback: v=>v+'%', color: '#9490b8' }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#9490b8' }, grid: { display: false } } } }
+  });
+}
+
+// ─── REWARDS ───
+const ICONS = ['🎮','🍕','🎬','😴','🏖️','🥡','☕','🛁','🎵','🌿','🎧','🍰'];
+function addRew() {
+  const name = document.getElementById('r-name').value.trim();
+  const cost = parseInt(document.getElementById('r-cost').value) || 50;
+  const icon = document.getElementById('r-icon').value.trim() || '🎁';
+  if (!name) return;
+  S.rewards.push({ id: Date.now(), name, cost, icon, claimed: false });
+  document.getElementById('r-name').value=''; document.getElementById('r-cost').value=''; document.getElementById('r-icon').value='';
+  renderRewards(); scheduleSave();
+}
+function claimRew(id) {
+  const r = S.rewards.find(r => r.id === id); if (!r || r.claimed) return;
+  if (S.xp < r.cost) { toast('Not enough XP yet! Keep going 💪'); return; }
+  r.claimed = true; S.xp -= r.cost;
+  updXPUI(); renderRewards(); scheduleSave(); confetti(); toast('🎉 Reward claimed! You deserve this!');
+}
+function unclaimRew(id) {
+  const r = S.rewards.find(r => r.id === id); if (!r || !r.claimed) return;
+  r.claimed = false; S.xp += r.cost; updXPUI(); renderRewards(); scheduleSave();
+}
+function renderRewards() {
+  const grid = document.getElementById('rew-grid');
+  grid.innerHTML = S.rewards.map((r,i) => `
+    <div class="rew-card${r.claimed?' claimed':''}">
+      <div class="r-icon">${r.icon || ICONS[i%ICONS.length]}</div>
+      <div class="r-name">${r.name}</div>
+      <div class="r-cost">${r.cost} XP</div>
+      <button class="btn${r.claimed?' btn-green':' btn-yellow'} btn-sm" style="width:100%;color:#07060f;" onclick="${r.claimed?'unclaimRew':'claimRew'}(${r.id})">
+        ${r.claimed ? '✓ Claimed' : 'Claim reward'}
+      </button>
+    </div>`).join('');
+}
+
+// ─── CHARTS ───
+let cWeekly = null, cMood = null;
+function renderCharts() {
+  const wk = getWeekDates();
+  const now = new Date(), dow = now.getDay();
+  const wkLabels = wk.map((_,i) => DAYS[(dow-6+i+7)%7]);
+  const sessData = wkLabels.map(d => S.weekSessions[d] || 0);
+  const moodData = wk.map(dk => S.weekMood[dk] || null);
+  const gridColor = 'rgba(255,255,255,0.04)';
+  const tickColor = '#9490b8';
+  if (cWeekly) cWeekly.destroy();
+  cWeekly = new Chart(document.getElementById('c-weekly'), {
+    type: 'bar',
+    data: { labels: wkLabels, datasets: [{ label: 'Sessions', data: sessData, backgroundColor: '#f72585', borderRadius: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } }, x: { ticks: { color: tickColor }, grid: { display: false } } } }
+  });
+  if (cMood) cMood.destroy();
+  cMood = new Chart(document.getElementById('c-mood'), {
+    type: 'line',
+    data: { labels: wkLabels, datasets: [{ label: 'Mood', data: moodData, borderColor: '#c77dff', backgroundColor: 'rgba(199,125,255,0.08)', pointBackgroundColor: '#c77dff', tension: 0.45, fill: true, spanGaps: true, pointRadius: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min:1, max:7, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } }, x: { ticks: { color: tickColor }, grid: { display: false } } } }
+  });
+}
+
+// ─── GREETING & STREAK ───
+function initGreeting() {
+  const h = new Date().getHours();
+  const emoji = h < 12 ? '☀️' : h < 17 ? '🌤️' : '🌙';
+  const word = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const name = currentUserName ? `, ${currentUserName}` : '';
+  document.getElementById('ov-greeting').textContent = `${word}${name}! ${emoji}`;
+  document.getElementById('ov-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const td = todayStr();
+  if (S.lastDate && S.lastDate !== td) {
+    const diff = Math.round((new Date(td) - new Date(S.lastDate)) / 86400000);
+    S.streak = diff === 1 ? (S.streak || 0) + 1 : 1;
+  }
+  if (!S.lastDate || S.lastDate !== td) S.lastDate = td;
+  document.getElementById('ov-streak').textContent = (S.streak || 0) + '🔥';
+}
+
+// ─── RENDER ALL ───
+function renderAll() {
+  updXPUI();
+  renderTasks(); renderHabs(); renderMoodLog(); renderGoals(); renderRewards(); renderBlocked();
+  renderCharts(); renderCal();
+  document.getElementById('f-sess').textContent = S.sessionsDone || 0;
+  document.getElementById('f-min').textContent = S.focusMins || 0;
+  document.getElementById('ov-sess').textContent = S.sessionsDone || 0;
+  document.getElementById('ov-focus').textContent = (S.focusMins || 0) + 'm';
+  document.getElementById('ov-habits').textContent = S.habits.filter(h => h.done && h.done[todayStr()]).length;
+  document.getElementById('d-pomo').value = S.durations.pomo;
+  document.getElementById('d-short').value = S.durations.short;
+  document.getElementById('d-long').value = S.durations.long;
+  tSecsLeft = S.durations.pomo * 60; tTotal = tSecsLeft;
+  document.getElementById('t-num').textContent = pad(S.durations.pomo) + ':00';
+  updRing(tSecsLeft, tTotal);
+  initGreeting();
+  pickQuote();
+}
+
+// ─── INIT ───
+async function init() {
+  // Check for saved session in localStorage
+  const session = localStorage.getItem('sb_session');
+  if (session) {
+    try {
+      const { key, name, email } = JSON.parse(session);
+      // Show loading, skip auth
+      document.getElementById('auth-screen').classList.add('gone');
+      setSaveUI('saving');
+      const data = await fbGetUser(key);
+      if (data && data.name) {
+        currentUserKey = key;
+        currentUserName = data.name;
+        currentUserEmail = data.email || email;
+        const clean = { ...defaultState(), ...data };
+        clean.habits = (clean.habits || []).map(h => ({ ...h, done: h.done || {} }));
+        Object.assign(S, clean);
+        document.getElementById('user-avatar').textContent = data.name.charAt(0).toUpperCase();
+        document.getElementById('user-name-lbl').textContent = data.name;
+        setSaveUI('saved');
+        renderAll();
+        setTimeout(() => document.getElementById('loading').classList.add('gone'), 800);
+        return;
+      }
+    } catch(e) { localStorage.removeItem('sb_session'); }
+  }
+  // No session — show auth screen, hide loading
+  document.getElementById('loading').classList.add('gone');
+  document.getElementById('auth-email').focus();
+}
+
+init();
+setInterval(checkBlocker, 3000);
+</script>
+</body>
+</html>
